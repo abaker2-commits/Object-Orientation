@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Ant build for the CS 3700 Object-Orientation repository.
+  GitHub Actions runs "ant -noinput -buildfile build.xml", which runs the default target.
+
+  Targets:
+    ant            same as "ant test"
+    ant compile    compiles the Module 6 code
+    ant test       compiles everything and runs all JUnit 5 tests
+    ant clean      deletes the build folder
+
+  Each module folder compiles on its own, so assignments never collide with each other.
+-->
+<project name="Object-Orientation" default="test" basedir=".">
+
+  <!-- ===== Locations ===== -->
+  <property name="build"     value="build"/>
+  <property name="junit.jar" value="lib/junit-platform-console-standalone-1.11.4.jar"/>
+  <!-- Java 11 matches the JDK in .github/workflows -->
+  <property name="java.release" value="11"/>
+
+  <target name="clean">
+    <delete dir="${build}"/>
+  </target>
+
+  <!-- ===== Earlier assignments in the repo root (LoopContrl, LoginCheck, multiUse) =====
+       Not part of the default build yet. Run "ant compile-root" to check them by hand. -->
+  <target name="compile-root">
+    <mkdir dir="${build}/root"/>
+    <javac srcdir="." includes="*.java" destdir="${build}/root"
+           includeantruntime="false" release="${java.release}" encoding="UTF-8"/>
+  </target>
+
+  <!-- ===== Module 6 Assignment 1: JUnit Testing ===== -->
+  <target name="compile-m6-junit">
+    <mkdir dir="${build}/m6-junit/classes"/>
+    <mkdir dir="${build}/m6-junit/test-classes"/>
+    <javac srcdir="Module6-JUnit/src" destdir="${build}/m6-junit/classes"
+           includeantruntime="false" release="${java.release}" encoding="UTF-8"/>
+    <javac srcdir="Module6-JUnit/test" destdir="${build}/m6-junit/test-classes"
+           includeantruntime="false" release="${java.release}" encoding="UTF-8">
+      <classpath>
+        <pathelement location="${build}/m6-junit/classes"/>
+        <pathelement location="${junit.jar}"/>
+      </classpath>
+    </javac>
+  </target>
+
+  <!-- ===== Module 6 Assignment 2: Designing Classes with UML ===== -->
+  <target name="compile-m6-uml">
+    <mkdir dir="${build}/m6-uml/classes"/>
+    <mkdir dir="${build}/m6-uml/test-classes"/>
+    <javac srcdir="Module6-UML/src" destdir="${build}/m6-uml/classes"
+           includeantruntime="false" release="${java.release}" encoding="UTF-8"/>
+    <javac srcdir="Module6-UML/test" destdir="${build}/m6-uml/test-classes"
+           includeantruntime="false" release="${java.release}" encoding="UTF-8">
+      <classpath>
+        <pathelement location="${build}/m6-uml/classes"/>
+        <pathelement location="${junit.jar}"/>
+      </classpath>
+    </javac>
+  </target>
+
+  <target name="compile" depends="compile-m6-junit, compile-m6-uml"/>
+
+  <!-- ===== Run every test. The build fails if any test fails. ===== -->
+  <target name="test" depends="compile">
+    <java jar="${junit.jar}" fork="true" failonerror="true">
+      <arg value="execute"/>
+      <arg value="--class-path"/>
+      <arg value="${build}/m6-junit/classes:${build}/m6-junit/test-classes"/>
+      <arg value="--scan-class-path"/>
+      <arg value="--details=tree"/>
+      <arg value="--disable-banner"/>
+    </java>
+    <java jar="${junit.jar}" fork="true" failonerror="true">
+      <arg value="execute"/>
+      <arg value="--class-path"/>
+      <arg value="${build}/m6-uml/classes:${build}/m6-uml/test-classes"/>
+      <arg value="--scan-class-path"/>
+      <arg value="--details=tree"/>
+      <arg value="--disable-banner"/>
+    </java>
+  </target>
+
+  <!-- ===== Run the demo programs ===== -->
+  <target name="run-uml-demo" depends="compile-m6-uml">
+    <java classname="CourseDemo" classpath="${build}/m6-uml/classes" fork="true"/>
+  </target>
+</project>

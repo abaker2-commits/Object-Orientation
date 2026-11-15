@@ -1,0 +1,86 @@
+@startuml Course-Assignment-UML
+' UML class diagram for Module 6 Assignment 2
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  ArrowColor #333333
+}
+hide circle
+title Module 6 Assignment 2: Course and Assignment (Andrea Baker)
+
+class Course {
+  - code : String {readOnly}
+  - title : String {readOnly}
+  - instructor : String {readOnly}
+  - assignments : List<Assignment>
+  + Course(code : String, title : String, instructor : String)
+  + addAssignment(title : String, module : int, points : int, dueEastern : ZonedDateTime) : Assignment
+  + getAssignments() : List<Assignment>
+  + getUpcoming(now : ZonedDateTime) : List<Assignment>
+  + getOverdue(now : ZonedDateTime) : List<Assignment>
+  + getTotalPointsPossible() : int
+  + getCurrentPercent() : double
+  + getCode() : String
+  + getTitle() : String
+  + getInstructor() : String
+  + toString() : String
+}
+
+class Assignment {
+  + {static} COURSE_ZONE : ZoneId = "America/New_York" {readOnly}
+  + {static} MY_ZONE : ZoneId = "America/Los_Angeles" {readOnly}
+  - title : String {readOnly}
+  - module : int {readOnly}
+  - pointsPossible : int {readOnly}
+  - dueEastern : ZonedDateTime {readOnly}
+  - status : AssignmentStatus
+  - pointsEarned : Integer [0..1]
+  + Assignment(title : String, module : int, pointsPossible : int, dueEastern : ZonedDateTime)
+  + getDuePacific() : ZonedDateTime
+  + hoursUntilDue(now : ZonedDateTime) : long
+  + isOverdue(now : ZonedDateTime) : boolean
+  + start() : void
+  + submit() : void
+  + recordGrade(points : int) : void
+  + getPercent() : double
+  + getTitle() : String
+  + getModule() : int
+  + getPointsPossible() : int
+  + getDueEastern() : ZonedDateTime
+  + getStatus() : AssignmentStatus
+  + getPointsEarned() : Integer
+  + toString() : String
+}
+
+enum AssignmentStatus <<enumeration>> {
+  NOT_STARTED
+  IN_PROGRESS
+  SUBMITTED
+  GRADED
+}
+
+class CourseDemo {
+  - {static} FMT : DateTimeFormatter {readOnly}
+  + {static} main(args : String[]) : void
+  - {static} due(day : int) : ZonedDateTime
+}
+
+Course "1" *-- "0..*" Assignment : contains >
+Assignment --> "1" AssignmentStatus : status
+CourseDemo ..> Course : <<uses>>
+
+note bottom of Assignment
+  Status moves one way:
+  NOT_STARTED -> IN_PROGRESS -> SUBMITTED -> GRADED
+  recordGrade() requires SUBMITTED and 0 <= points <= pointsPossible
+end note
+
+legend right
+  - private   + public   underline = static
+  filled diamond = composition (a Course owns its Assignments)
+endlegend
+@enduml

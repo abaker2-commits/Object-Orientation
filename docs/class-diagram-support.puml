@@ -47,6 +47,28 @@ package "vre.model" {
   class "Task, Request, Payment" as Items
 }
 package "vre.service" {
+  class Organizer {
+    - tasks : List<Task>
+    - requests : List<Request>
+    - payments : List<Payment>
+    - vendors : List<Vendor>
+    - equipment : List<EquipmentOption>
+    - lastIdNumber : Map<String, Integer>
+    + nextId(prefix : String) : String
+    + addTask(t : Task) : void
+    + addRequest(r : Request) : void
+    + addPayment(p : Payment) : void
+    + addVendor(v : Vendor) : void
+    + addEquipment(e : EquipmentOption) : void
+    + findTask(id : String) : Optional<Task>
+    + removeRequest(id : String) : boolean
+    + removeVendor(id : String) : boolean
+    + getDashboard() : List<TrackedItem>
+    + getOverdue(today : LocalDate) : List<TrackedItem>
+    + getComingUp(today : LocalDate, days : int) : List<TrackedItem>
+    + paymentsForRequest(id : String) : List<Payment>
+    + getTotalOutstanding() : BigDecimal
+  }
   class Validator <<utility>> {
     - {static} SSN_LIKE : Pattern
     - {static} MAX_TITLE : int = 100
@@ -76,4 +98,8 @@ Validator ..> Vendor : checks
 Validator ..> EquipmentOption : checks
 Validator ..> ValidationException : throws
 Exception <|-- ValidationException
+Organizer "1" o-- "0..*" Items : manages >
+Organizer "1" o-- "0..*" Vendor : manages >
+Organizer "1" o-- "0..*" EquipmentOption : manages >
+Organizer ..> Validator : uses
 @enduml

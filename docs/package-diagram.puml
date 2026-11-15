@@ -24,7 +24,7 @@ package "vre.ui (planned)" as ui #EEEEEE {
 package "vre.service" as svc {
   class Validator <<done>> #D9EAD3
   class ValidationException <<done>> #D9EAD3
-  class Organizer <<planned>> #EEEEEE
+  class Organizer <<done>> #D9EAD3
 }
 package "vre.storage (planned)" as st #EEEEEE {
   class CsvDataStore
@@ -43,7 +43,7 @@ st ..> model : reads and writes
 Organizer ..> st : saves and loads
 
 legend right
-  Green = completed and tested (Week 1)
-  Gray = planned (Weeks 2 to 5)
+  Green = completed and tested (Weeks 1 and 2)
+  Gray = planned (Weeks 3 to 5)
 endlegend
 @enduml

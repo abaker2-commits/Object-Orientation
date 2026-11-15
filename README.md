@@ -21,11 +21,11 @@ The JUnit 5 console launcher jar is in `lib/`.
 | Folder | What it holds |
 | --- | --- |
 | `src/main/java/vre/model` | Data classes: TrackedItem, Task, Request, FollowUp, Payment, Vendor, EquipmentOption, and four enums |
-| `src/main/java/vre/service` | Validator and ValidationException |
+| `src/main/java/vre/service` | Validator, ValidationException, and Organizer |
 | `src/test/java` | JUnit 5 tests |
 | `docs` | Class and package diagrams (PlantUML source, PNG, SVG) |
 
 ## Status (November 2026)
 
-Done: model layer, Validator, 23 passing tests.
-Next: Organizer service, CSV storage, Swing screens, user guide.
+Done: model layer, Validator, Organizer, 35 passing tests.
+Next: CSV storage, Swing screens, user guide.

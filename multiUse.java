@@ -83,3 +83,4 @@ class MultiUse {
         System.out.println("\n7) (int) multiUse(8, 2, 6) maximum as int: "
                 + (int) multiUse(8, 2, 6));
     }
+}

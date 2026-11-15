@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Ant build for the VR&E Student Veteran Organizer.
+  Targets:
+    ant compile   compiles the app into build/classes
+    ant test      compiles and runs every JUnit 5 test
+    ant clean     deletes the build folder
+-->
+<project name="vre-organizer" default="test" basedir=".">
+
+  <!-- Folder locations used by every target -->
+  <property name="src.main"   value="src/main/java"/>
+  <property name="src.test"   value="src/test/java"/>
+  <property name="build"      value="build"/>
+  <property name="classes"    value="${build}/classes"/>
+  <property name="testclasses" value="${build}/test-classes"/>
+  <property name="reports"    value="${build}/test-reports"/>
+  <property name="junit.jar"  value="lib/junit-platform-console-standalone-1.11.4.jar"/>
+
+  <!-- Remove everything the build created -->
+  <target name="clean">
+    <delete dir="${build}"/>
+  </target>
+
+  <!-- Compile the application code -->
+  <target name="compile">
+    <mkdir dir="${classes}"/>
+    <javac srcdir="${src.main}" destdir="${classes}" includeantruntime="false" release="17" encoding="UTF-8">
+      <compilerarg value="-Xlint:all"/>
+    </javac>
+  </target>
+
+  <!-- Compile the tests against the app code and JUnit -->
+  <target name="compile-tests" depends="compile">
+    <mkdir dir="${testclasses}"/>
+    <javac srcdir="${src.test}" destdir="${testclasses}" includeantruntime="false" release="17" encoding="UTF-8">
+      <classpath>
+        <pathelement location="${classes}"/>
+        <pathelement location="${junit.jar}"/>
+      </classpath>
+    </javac>
+  </target>
+
+  <!-- Run all tests with the JUnit console launcher. The build fails if any test fails. -->
+  <target name="test" depends="compile-tests">
+    <mkdir dir="${reports}"/>
+    <java jar="${junit.jar}" fork="true" failonerror="true">
+      <arg value="execute"/>
+      <arg value="--class-path"/><arg value="${classes}:${testclasses}"/>
+      <arg value="--scan-class-path"/>
+      <arg value="--details=tree"/>
+      <arg value="--reports-dir=${reports}"/>
+    </java>
+  </target>
+</project>

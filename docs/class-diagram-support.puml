@@ -1,0 +1,79 @@
+@startuml class-diagram-support
+' Class diagram for the completed model and service code (Report 1)
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  ArrowColor #333333
+}
+skinparam package {
+  BackgroundColor #F6F6F6
+  BorderColor #888888
+}
+hide circle
+title VR&E Student Veteran Organizer: Model Classes, Part 2, and Service Classes
+
+package "vre.model" {
+  class Vendor {
+    - id : String {readOnly}
+    - name : String
+    - website : String
+    - authStatus : AuthStatus
+    - confirmedOn : LocalDate
+    - reference : String
+    + Vendor(id, name, website)
+    + confirm(date : LocalDate, reference : String) : void
+  }
+  class EquipmentOption {
+    - id : String {readOnly}
+    - name : String
+    - category : String
+    - estimatedPrice : BigDecimal
+    - priceCheckedOn : LocalDate
+    - vendorId : String
+    + EquipmentOption(id, name, category, price, checkedOn)
+    + isPriceStale(today : LocalDate, maxDays : int) : boolean
+  }
+  enum AuthStatus <<enumeration>> {
+    NOT_VERIFIED
+    AWAITING_CONFIRMATION
+    CONFIRMED_FOR_REQUEST
+  }
+  abstract class TrackedItem <<abstract>>
+  class "Task, Request, Payment" as Items
+}
+package "vre.service" {
+  class Validator <<utility>> {
+    - {static} SSN_LIKE : Pattern
+    - {static} MAX_TITLE : int = 100
+    - Validator()
+    + {static} validate(t : Task) : void
+    + {static} validate(r : Request) : void
+    + {static} validate(p : Payment) : void
+    + {static} validate(v : Vendor) : void
+    + {static} validate(e : EquipmentOption) : void
+    - {static} checkCommon(item : TrackedItem, p : List<String>) : void
+  }
+  class ValidationException {
+    - problems : List<String> {readOnly}
+    + ValidationException(problems : List<String>)
+    + getProblems() : List<String>
+  }
+}
+class Exception <<java.lang>>
+hide TrackedItem members
+hide Items members
+hide Exception members
+TrackedItem <|-- Items
+EquipmentOption "0..*" ..> "0..1" Vendor : vendorId
+Vendor --> "1" AuthStatus
+Validator ..> Items : checks
+Validator ..> Vendor : checks
+Validator ..> EquipmentOption : checks
+Validator ..> ValidationException : throws
+Exception <|-- ValidationException
+@enduml

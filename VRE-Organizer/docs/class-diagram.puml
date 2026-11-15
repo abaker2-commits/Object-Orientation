@@ -1,0 +1,203 @@
+@startuml class-diagram
+' Class diagram for the completed model and service code (Report 1)
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  ArrowColor #333333
+}
+skinparam package {
+  BackgroundColor #F6F6F6
+  BorderColor #888888
+}
+hide circle
+title VR&E Student Veteran Organizer: Class Diagram (Completed Code)
+
+package "vre.model" {
+  abstract class TrackedItem <<abstract>> {
+    - id : String {readOnly}
+    - title : String
+    - createdOn : LocalDate {readOnly}
+    - notes : String
+    # TrackedItem(id : String, title : String, createdOn : LocalDate)
+    + {abstract} getNextActionDate() : LocalDate
+    + {abstract} getSummaryLine() : String
+    + isOverdue(today : LocalDate) : boolean
+    + getId() : String
+    + getTitle() : String
+    + setTitle(title : String) : void
+    + getCreatedOn() : LocalDate
+    + getNotes() : String
+    + setNotes(notes : String) : void
+  }
+
+  class Task {
+    - dueDate : LocalDate
+    - completedOn : LocalDate
+    - status : TaskStatus
+    + Task(id, title, createdOn, dueDate)
+    + markComplete(date : LocalDate) : void
+    + getNextActionDate() : LocalDate
+    + getSummaryLine() : String
+  }
+
+  class Request {
+    - category : RequestCategory
+    - submittedOn : LocalDate
+    - status : RequestStatus
+    - statusChangedOn : LocalDate
+    - followUps : List<FollowUp>
+    + Request(id, title, createdOn, category)
+    + submit(date : LocalDate) : void
+    + updateStatus(s : RequestStatus, date : LocalDate) : void
+    + addFollowUp(f : FollowUp) : void
+    + getFollowUps() : List<FollowUp>
+    + getNextActionDate() : LocalDate
+    + getSummaryLine() : String
+  }
+
+  class Payment {
+    - requestId : String
+    - expected : BigDecimal
+    - received : BigDecimal
+    - expectedBy : LocalDate
+    - lastReceivedOn : LocalDate
+    + Payment(id, title, createdOn, expected, expectedBy)
+    + recordReceived(amount : BigDecimal, date : LocalDate) : void
+    + getBalance() : BigDecimal
+    + isPaidInFull() : boolean
+    + getNextActionDate() : LocalDate
+    + getSummaryLine() : String
+  }
+
+  class FollowUp {
+    - date : LocalDate {readOnly}
+    - contact : String {readOnly}
+    - note : String {readOnly}
+    - nextCheckIn : LocalDate {readOnly}
+    + FollowUp(date, contact, note, nextCheckIn)
+    + getNextCheckIn() : LocalDate
+  }
+
+  class Vendor {
+    - id : String {readOnly}
+    - name : String
+    - website : String
+    - authStatus : AuthStatus
+    - confirmedOn : LocalDate
+    - reference : String
+    + Vendor(id, name, website)
+    + confirm(date : LocalDate, reference : String) : void
+  }
+
+  class EquipmentOption {
+    - id : String {readOnly}
+    - name : String
+    - category : String
+    - estimatedPrice : BigDecimal
+    - priceCheckedOn : LocalDate
+    - vendorId : String
+    + EquipmentOption(id, name, category, price, checkedOn)
+    + isPriceStale(today : LocalDate, maxDays : int) : boolean
+  }
+
+  enum TaskStatus <<enumeration>> {
+    TO_DO
+    IN_PROGRESS
+    SUBMITTED
+    DONE
+  }
+  enum RequestStatus <<enumeration>> {
+    DRAFT
+    SUBMITTED
+    AWAITING_RESPONSE
+    APPROVED
+    DENIED
+    FULFILLED
+    + isClosed() : boolean
+  }
+  enum RequestCategory <<enumeration>> {
+    EQUIPMENT
+    SUPPLIES
+    TUTORING
+    TRAINING
+    OTHER
+  }
+  enum AuthStatus <<enumeration>> {
+    NOT_VERIFIED
+    AWAITING_CONFIRMATION
+    CONFIRMED_FOR_REQUEST
+  }
+}
+
+package "vre.service" {
+  class Organizer {
+    - tasks : List<Task>
+    - requests : List<Request>
+    - payments : List<Payment>
+    - vendors : List<Vendor>
+    - equipment : List<EquipmentOption>
+    - lastIdNumber : Map<String, Integer>
+    + nextId(prefix : String) : String
+    + addTask(t : Task) : void
+    + addRequest(r : Request) : void
+    + addPayment(p : Payment) : void
+    + addVendor(v : Vendor) : void
+    + addEquipment(e : EquipmentOption) : void
+    + findTask(id : String) : Optional<Task>
+    + removeRequest(id : String) : boolean
+    + removeVendor(id : String) : boolean
+    + getDashboard() : List<TrackedItem>
+    + getOverdue(today : LocalDate) : List<TrackedItem>
+    + getComingUp(today : LocalDate, days : int) : List<TrackedItem>
+    + paymentsForRequest(id : String) : List<Payment>
+    + getTotalOutstanding() : BigDecimal
+  }
+  class Validator <<utility>> {
+    - {static} SSN_LIKE : Pattern
+    - {static} MAX_TITLE : int = 100
+    - Validator()
+    + {static} validate(t : Task) : void
+    + {static} validate(r : Request) : void
+    + {static} validate(p : Payment) : void
+    + {static} validate(v : Vendor) : void
+    + {static} validate(e : EquipmentOption) : void
+    - {static} checkCommon(item : TrackedItem, p : List<String>) : void
+  }
+  class ValidationException {
+    - problems : List<String> {readOnly}
+    + ValidationException(problems : List<String>)
+    + getProblems() : List<String>
+  }
+}
+
+' ---------- Relationships ----------
+TrackedItem <|-- Task
+TrackedItem <|-- Request
+TrackedItem <|-- Payment
+
+Request "1" *-- "0..*" FollowUp : contains >
+Payment "0..*" ..> "0..1" Request : requestId
+EquipmentOption "0..*" ..> "0..1" Vendor : vendorId
+
+Task --> "1" TaskStatus
+Request --> "1" RequestStatus
+Request --> "1" RequestCategory
+Vendor --> "1" AuthStatus
+
+Validator ..> TrackedItem : checks
+Validator ..> Vendor : checks
+Validator ..> EquipmentOption : checks
+Validator ..> ValidationException : throws
+Exception <|-- ValidationException
+class Exception <<java.lang>>
+hide Exception members
+Organizer "1" o-- "0..*" TrackedItem : manages >
+Organizer "1" o-- "0..*" Vendor : manages >
+Organizer "1" o-- "0..*" EquipmentOption : manages >
+Organizer ..> Validator : uses
+@enduml

@@ -1,0 +1,49 @@
+@startuml package-diagram
+' Package diagram showing completed and planned layers
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam package {
+  BorderColor #555555
+}
+hide circle
+hide members
+title VR&E Student Veteran Organizer: Package Diagram
+
+package "vre" as root {
+  class Main <<planned>> #EEEEEE
+}
+package "vre.ui (planned)" as ui #EEEEEE {
+  class MainWindow
+  class DashboardPanel
+  class TasksPanel
+  class RequestsPanel
+  class PaymentsPanel
+  class VendorsPanel
+}
+package "vre.service" as svc {
+  class Validator <<done>> #D9EAD3
+  class ValidationException <<done>> #D9EAD3
+  class Organizer <<done>> #D9EAD3
+}
+package "vre.storage (planned)" as st #EEEEEE {
+  class CsvDataStore
+}
+package "vre.model" as model #D9EAD3 {
+  class TrackedItem
+  class "Task, Request, Payment" as Items
+  class "FollowUp, Vendor, EquipmentOption" as Other
+  class "4 enums" as Enums
+}
+
+Main ..> ui : starts
+ui ..> svc : calls
+svc ..> model : uses
+st ..> model : reads and writes
+Organizer ..> st : saves and loads
+
+legend right
+  Green = completed and tested (Weeks 1 and 2)
+  Gray = planned (Weeks 3 to 5)
+endlegend
+@enduml

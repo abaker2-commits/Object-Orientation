@@ -1,0 +1,112 @@
+@startuml class-diagram-model
+' Class diagram for the completed model and service code (Report 1)
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+  ArrowColor #333333
+}
+skinparam package {
+  BackgroundColor #F6F6F6
+  BorderColor #888888
+}
+hide circle
+title VR&E Student Veteran Organizer: Model Classes, Part 1 (Tracked Items)
+
+package "vre.model" {
+  abstract class TrackedItem <<abstract>> {
+    - id : String {readOnly}
+    - title : String
+    - createdOn : LocalDate {readOnly}
+    - notes : String
+    # TrackedItem(id : String, title : String, createdOn : LocalDate)
+    + {abstract} getNextActionDate() : LocalDate
+    + {abstract} getSummaryLine() : String
+    + isOverdue(today : LocalDate) : boolean
+    + getId() : String
+    + getTitle() : String
+    + setTitle(title : String) : void
+    + getCreatedOn() : LocalDate
+    + getNotes() : String
+    + setNotes(notes : String) : void
+  }
+  class Task {
+    - dueDate : LocalDate
+    - completedOn : LocalDate
+    - status : TaskStatus
+    + Task(id, title, createdOn, dueDate)
+    + markComplete(date : LocalDate) : void
+    + getNextActionDate() : LocalDate
+    + getSummaryLine() : String
+  }
+  class Request {
+    - category : RequestCategory
+    - submittedOn : LocalDate
+    - status : RequestStatus
+    - statusChangedOn : LocalDate
+    - followUps : List<FollowUp>
+    + Request(id, title, createdOn, category)
+    + submit(date : LocalDate) : void
+    + updateStatus(s : RequestStatus, date : LocalDate) : void
+    + addFollowUp(f : FollowUp) : void
+    + getFollowUps() : List<FollowUp>
+    + getNextActionDate() : LocalDate
+    + getSummaryLine() : String
+  }
+  class Payment {
+    - requestId : String
+    - expected : BigDecimal
+    - received : BigDecimal
+    - expectedBy : LocalDate
+    - lastReceivedOn : LocalDate
+    + Payment(id, title, createdOn, expected, expectedBy)
+    + recordReceived(amount : BigDecimal, date : LocalDate) : void
+    + getBalance() : BigDecimal
+    + isPaidInFull() : boolean
+    + getNextActionDate() : LocalDate
+    + getSummaryLine() : String
+  }
+  class FollowUp {
+    - date : LocalDate {readOnly}
+    - contact : String {readOnly}
+    - note : String {readOnly}
+    - nextCheckIn : LocalDate {readOnly}
+    + FollowUp(date, contact, note, nextCheckIn)
+    + getNextCheckIn() : LocalDate
+  }
+  enum TaskStatus <<enumeration>> {
+    TO_DO
+    IN_PROGRESS
+    SUBMITTED
+    DONE
+  }
+  enum RequestStatus <<enumeration>> {
+    DRAFT
+    SUBMITTED
+    AWAITING_RESPONSE
+    APPROVED
+    DENIED
+    FULFILLED
+    + isClosed() : boolean
+  }
+  enum RequestCategory <<enumeration>> {
+    EQUIPMENT
+    SUPPLIES
+    TUTORING
+    TRAINING
+    OTHER
+  }
+}
+TrackedItem <|-- Task
+TrackedItem <|-- Request
+TrackedItem <|-- Payment
+Request "1" *-- "0..*" FollowUp : contains >
+Payment "0..*" ..> "0..1" Request : requestId
+Task --> "1" TaskStatus
+Request --> "1" RequestStatus
+Request --> "1" RequestCategory
+@enduml

@@ -5,8 +5,9 @@
 
   Targets:
     ant            same as "ant test"
-    ant compile    compiles the Module 6 code
-    ant test       compiles everything and runs all JUnit 5 tests
+    ant compile    compiles the earlier assignments and the Module 6 code
+    ant test       compiles everything and runs all JUnit 5 tests,
+                   including the VRE-Organizer final project
     ant clean      deletes the build folder
 
   Each module folder compiles on its own, so assignments never collide with each other.
@@ -16,15 +17,14 @@
   <!-- ===== Locations ===== -->
   <property name="build"     value="build"/>
   <property name="junit.jar" value="lib/junit-platform-console-standalone-1.11.4.jar"/>
-  <!-- Java 11 matches the JDK in .github/workflows -->
-  <property name="java.release" value="11"/>
+  <!-- Java 17 matches the JDK in .github/workflows -->
+  <property name="java.release" value="17"/>
 
   <target name="clean">
     <delete dir="${build}"/>
   </target>
 
-  <!-- ===== Earlier assignments in the repo root (LoopContrl, LoginCheck, multiUse) =====
-       Not part of the default build yet. Run "ant compile-root" to check them by hand. -->
+  <!-- ===== Earlier assignments in the repo root (LoopContrl, LoginCheck, multiUse) ===== -->
   <target name="compile-root">
     <mkdir dir="${build}/root"/>
     <javac srcdir="." includes="*.java" destdir="${build}/root"
@@ -61,10 +61,10 @@
     </javac>
   </target>
 
-  <target name="compile" depends="compile-m6-junit, compile-m6-uml"/>
+  <target name="compile" depends="compile-root, compile-m6-junit, compile-m6-uml"/>
 
   <!-- ===== Run every test. The build fails if any test fails. ===== -->
-  <target name="test" depends="compile">
+  <target name="test" depends="compile, test-vre">
     <java jar="${junit.jar}" fork="true" failonerror="true">
       <arg value="execute"/>
       <arg value="--class-path"/>
@@ -81,6 +81,13 @@
       <arg value="--details=tree"/>
       <arg value="--disable-banner"/>
     </java>
+  </target>
+
+  <!-- ===== Final project: VR&E Student Veteran Organizer =====
+       It has its own build.xml so it can also be opened and built on its own.
+       This target just runs that file. -->
+  <target name="test-vre">
+    <ant dir="VRE-Organizer" antfile="build.xml" target="test" inheritAll="false"/>
   </target>
 
   <!-- ===== Run the demo programs ===== -->

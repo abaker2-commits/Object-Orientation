@@ -10,7 +10,8 @@ CS 3700 EOL 31, Indiana Tech, Dr. Femi Ojo. Andrea Baker.
 | `LoginCheck.java` | Login check with dialog boxes |
 | `Module6-JUnit/` | Module 6 Assignment 1: JUnit Testing |
 | `Module6-UML/` | Module 6 Assignment 2: Designing Classes with UML |
+| `VRE-Organizer/` | Final project: VR&E Student Veteran Organizer (Module 6 Report 1 onward) |
 
 ## Build
 
-`ant test` compiles the Module 6 code and runs every JUnit 5 test. GitHub Actions runs the same build on each push. The JUnit jar is in `lib/`.
+`ant test` compiles every assignment and the final project, then runs every JUnit 5 test. It needs Java 17 or newer. GitHub Actions runs the same build on each push. The JUnit jar is in `lib/`.

@@ -2,7 +2,9 @@
 
 A single-user Java desktop app that helps a student veteran keep track of tasks, requests, follow-ups, expected payments, vendors, and equipment options. It stores data locally. It does not connect to any VA system and does not decide eligibility. Demo data is fictional.
 
-CS3700 Application Development Project, Indiana Tech, Fall 2026. Author: Andrea Baker.
+CS 3700 EOL 31 Application Development Project, Indiana Tech, Fall 2026. Dr. Femi Ojo. Author: Andrea Baker.
+
+This folder is part of the [Object-Orientation](../README.md) coursework repo. It also builds on its own.
 
 ## Build and test
 

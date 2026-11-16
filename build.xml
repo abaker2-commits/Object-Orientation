@@ -24,7 +24,7 @@
     <delete dir="${build}"/>
   </target>
 
-  <!-- ===== Earlier assignments in the repo root (LoopContrl, LoginCheck, multiUse) ===== -->
+  <!-- ===== Earlier assignments in the repo root (LoopContrl, LoginCheck, multiUse, MatrixMultiply) ===== -->
   <target name="compile-root">
     <mkdir dir="${build}/root"/>
     <javac srcdir="." includes="*.java" destdir="${build}/root"

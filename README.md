@@ -8,6 +8,7 @@ CS 3700 EOL 31, Indiana Tech, Dr. Femi Ojo. Andrea Baker.
 | `LoopContrl.java`, `LoopContrl_UML.png` | Loop control: ranges, averages, and primes |
 | `multiUse.java` | Overloaded methods with numeric promotion |
 | `LoginCheck.java` | Login check with dialog boxes |
+| `MatrixMultiply.java` | Module 5: Matrix multiplication with enhanced for loops |
 | `Module6-JUnit/` | Module 6 Assignment 1: JUnit Testing |
 | `Module6-UML/` | Module 6 Assignment 2: Designing Classes with UML |
 | `VRE-Organizer/` | Final project: VR&E Student Veteran Organizer (Module 6 Report 1 onward) |

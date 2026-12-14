@@ -1,0 +1,8 @@
+# FICTIONAL TEST DATA for user testing round 1. Not real people, records, or VA data.
+# Matches Load demo data when the app is opened on 2026-12-10. Dates shift if opened on another day.
+type,id,title,created_on,next_action_date,status_or_category,expected,received,balance,request_id,flag_on_2026-12-10
+Task,T-0001,Turn in progress report,2026-11-20,2026-12-05,TO_DO,,,,,[OVERDUE]
+Task,T-0002,Sign enrollment form,2026-12-07,2026-12-15,TO_DO,,,,,[5-DAY]
+Task,T-0003,Meet with counselor,2026-12-10,2027-01-09,TO_DO,,,,,
+Request,R-0001,Laptop for Java coursework,2026-11-10,2026-12-11,EQUIPMENT SUBMITTED,,,,,[1-DAY]
+Payment,P-0001,Textbook reimbursement,2026-11-15,2026-12-01,,184.50,50.00,134.50,R-0001,[OVERDUE]

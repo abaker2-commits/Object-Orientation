@@ -56,6 +56,16 @@ public class Payment extends TrackedItem {
         return "Payment: " + getTitle() + " ($" + getBalance() + " still owed)";
     }
 
+    // ---------- Exportable ----------
+    // A payment exports the money side: expected, received, and the balance left.
+    @Override
+    public String getExportLabel() { return "Payment"; }
+
+    @Override
+    public String toCsvLine() {
+        return Exportable.csv(getId(), getTitle(), expected, received, getBalance(), expectedBy);
+    }
+
     // ---------- Getters and setters ----------
     public String getRequestId() { return requestId; }
     public void setRequestId(String requestId) { this.requestId = requestId; }

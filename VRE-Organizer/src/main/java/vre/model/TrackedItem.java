@@ -9,8 +9,11 @@ import java.util.Objects;
  *
  * Each subclass decides what its "next action date" means. The Dashboard can then ask
  * any item for that date without knowing which kind of item it is (polymorphism).
+ *
+ * It also implements Exportable. TrackedItem stays abstract, so it does not have to
+ * write toCsvLine() itself. Each subclass writes its own version.
  */
-public abstract class TrackedItem {
+public abstract class TrackedItem implements Exportable {
 
     // ---------- Shared fields ----------
     // Private, so other classes must go through the getters and setters (encapsulation).
@@ -38,8 +41,11 @@ public abstract class TrackedItem {
 
     // ---------- Shared behavior ----------
 
-    /** True when the next action date has passed. Items with nothing pending are never overdue. */
-    public boolean isOverdue(LocalDate today) {
+    /**
+     * True when the next action date has passed. Items with nothing pending are never overdue.
+     * It is final so every subclass uses the same overdue rule. Each one only supplies its own date.
+     */
+    public final boolean isOverdue(LocalDate today) {
         LocalDate next = getNextActionDate();
         return next != null && next.isBefore(today);
     }

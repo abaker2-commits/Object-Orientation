@@ -5,6 +5,8 @@
     ant compile   compiles the app into build/classes
     ant test      compiles and runs every JUnit 5 test
     ant clean     deletes the build folder
+    ant run       compiles and opens the app
+    ant demo      compiles and runs the polymorphism and interface demo
 -->
 <project name="vre-organizer" default="test" basedir=".">
 
@@ -52,4 +54,14 @@
       <arg value="--reports-dir=${reports}"/>
     </java>
   </target>
+
+  <!-- Compile and open the app window -->
+  <target name="run" depends="compile">
+    <java classname="vre.app.App" classpath="${classes}" fork="true"/>
+  </target>
+  <!-- Compile and run the Module 10 polymorphism and interface demo in the console -->
+  <target name="demo" depends="compile">
+    <java classname="vre.app.PolymorphismDemo" classpath="${classes}" fork="true"/>
+  </target>
+
 </project>

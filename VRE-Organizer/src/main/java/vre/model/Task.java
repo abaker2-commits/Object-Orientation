@@ -40,6 +40,16 @@ public class Task extends TrackedItem {
         return "Task: " + getTitle() + " (due " + dueDate + ", " + status + ")";
     }
 
+    // ---------- Exportable ----------
+    // A task exports its due date, status, and completed date.
+    @Override
+    public String getExportLabel() { return "Task"; }
+
+    @Override
+    public String toCsvLine() {
+        return Exportable.csv(getId(), getTitle(), dueDate, status, completedOn);
+    }
+
     // ---------- Getters and setters ----------
     public LocalDate getDueDate() { return dueDate; }
     public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }

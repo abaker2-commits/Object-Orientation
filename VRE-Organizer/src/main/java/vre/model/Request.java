@@ -66,6 +66,16 @@ public class Request extends TrackedItem {
         return "Request: " + getTitle() + " (" + category + ", " + status + ")";
     }
 
+    // ---------- Exportable ----------
+    // A request exports its category, status, and next check-in date.
+    @Override
+    public String getExportLabel() { return "Request"; }
+
+    @Override
+    public String toCsvLine() {
+        return Exportable.csv(getId(), getTitle(), category, status, getNextActionDate());
+    }
+
     // ---------- Getters and setters ----------
     public RequestCategory getCategory() { return category; }
     public void setCategory(RequestCategory category) { this.category = category; }

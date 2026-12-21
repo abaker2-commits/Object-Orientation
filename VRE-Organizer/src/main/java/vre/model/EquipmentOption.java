@@ -7,7 +7,7 @@ import java.time.LocalDate;
  * An EquipmentOption is an item the student is looking at, such as a laptop,
  * with an estimated price, the date that price was checked, and an optional vendor.
  */
-public class EquipmentOption {
+public class EquipmentOption implements Exportable {
 
     // ---------- Fields ----------
     private final String id;
@@ -31,6 +31,16 @@ public class EquipmentOption {
     /** True when the price was checked more than the given number of days ago. */
     public boolean isPriceStale(LocalDate today, int maxDays) {
         return priceCheckedOn == null || priceCheckedOn.plusDays(maxDays).isBefore(today);
+    }
+
+    // ---------- Exportable ----------
+    // Equipment exports its price and the date the price was checked.
+    @Override
+    public String getExportLabel() { return "Equipment"; }
+
+    @Override
+    public String toCsvLine() {
+        return Exportable.csv(id, name, category, estimatedPrice, priceCheckedOn, vendorId);
     }
 
     // ---------- Getters and setters ----------

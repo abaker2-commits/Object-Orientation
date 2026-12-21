@@ -49,6 +49,12 @@ public class Organizer {
     public static final String VENDOR_PREFIX = "V";
     public static final String EQUIPMENT_PREFIX = "E";
 
+    // Reminder and deadline settings, kept in one place so they are easy to change.
+    // New deadlines default to 30 days out. Reminders start 5 days before, then 1 day before.
+    public static final int DEFAULT_CHECKIN_DAYS = 30;
+    public static final int FIRST_REMINDER_DAYS = 5;
+    public static final int SECOND_REMINDER_DAYS = 1;
+
     // =====================================================================
     // ID creation
     // =====================================================================
@@ -223,6 +229,14 @@ public class Organizer {
             if (!d.isBefore(today) && !d.isAfter(last)) result.add(item);
         }
         return result;
+    }
+
+    /**
+     * Pending items due from today through the first reminder window (5 days).
+     * Overdue items are not included, since they have their own list.
+     */
+    public List<TrackedItem> getReminders(LocalDate today) {
+        return getComingUp(today, FIRST_REMINDER_DAYS);
     }
 
     /** All payments linked to one request. */

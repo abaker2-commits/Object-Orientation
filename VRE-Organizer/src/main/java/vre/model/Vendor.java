@@ -6,7 +6,7 @@ import java.time.LocalDate;
  * A Vendor is a store or company the student is considering, with a note on
  * whether it has been confirmed for a request. The user maintains this list.
  */
-public class Vendor {
+public class Vendor implements Exportable {
 
     // ---------- Fields ----------
     private final String id;
@@ -32,6 +32,16 @@ public class Vendor {
         this.authStatus = AuthStatus.CONFIRMED_FOR_REQUEST;
         this.confirmedOn = date;
         this.reference = reference;
+    }
+
+    // ---------- Exportable ----------
+    // A vendor is not a TrackedItem, but it can still be exported through the interface.
+    @Override
+    public String getExportLabel() { return "Vendor"; }
+
+    @Override
+    public String toCsvLine() {
+        return Exportable.csv(id, name, website, authStatus, confirmedOn);
     }
 
     // ---------- Getters and setters ----------
